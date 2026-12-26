@@ -1,5 +1,5 @@
 
-name: HSA AI Spot Scanner
+name: HSA AI Paper Trader
 
 on:
   workflow_dispatch:
@@ -7,20 +7,46 @@ on:
     - cron: "*/15 * * * *"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: hsa-paper-trader
+  cancel-in-progress: false
 
 jobs:
-  scan:
+  paper-trading:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Get bot code
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Run Spot Scanner
-        run: python bot.py
+      - name: Run HSA Paper Trader
+        run: python -u paper_trader.py
+
+      - name: Save virtual trading history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -f paper_state.json ]; then
+            git add paper_state.json
+
+            if git diff --cached --quiet; then
+              echo "No state changes"
+            else
+              git commit -m "Update HSA paper trading history"
+              git push origin main
+            fi
+          else
+            echo "Paper state file not found"
+            exit 1
+          fi
