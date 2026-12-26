@@ -61,10 +61,11 @@ def scan_spot():
         if quote != "USDC":
             continue
 
-        # Spot contexts are matched using market index
+       
+        # Match spot context using market index
         market_index = int(market["index"])
 
-        if market_index >= len(contexts):
+        if market_index < 0 or market_index >= len(contexts):
             continue
 
         context = contexts[market_index]
@@ -74,6 +75,23 @@ def scan_spot():
 
         if not price:
             continue
+
+        try:
+            price = float(price)
+            volume = float(volume)
+        except (ValueError, TypeError):
+            continue
+
+        if price <= 0:
+            continue
+
+        usdc_pairs.append({
+            "pair": f"{base}/{quote}",
+            "market_id": market.get("name", ""),
+            "price": price,
+            "volume": volume
+        })
+
 
         usdc_pairs.append({
             "pair": f"{base}/{quote}",
