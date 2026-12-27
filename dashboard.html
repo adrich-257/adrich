@@ -1,17 +1,17 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adri AI Spot Trader</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADRI AI Spot Trader</title>
+
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#090d18;
+:root {
+  --bg:#080d18;
   --panel:#111a2b;
-  --panel2:#172238;
-  --line:#263550;
+  --panel2:#17243a;
+  --line:#263750;
   --text:#edf3ff;
   --muted:#91a2bd;
   --green:#36d399;
@@ -19,197 +19,473 @@
   --gold:#f5c56b;
   --blue:#7db5ff;
 }
-*{box-sizing:border-box}
-body{
+
+* {box-sizing:border-box}
+
+body {
   margin:0;
-  background:radial-gradient(ellipse at 15% 0%,#1a2c4b 0,transparent 42%),var(--bg);
+  background:radial-gradient(ellipse at 15% 0%,#1c3152 0,transparent 42%),var(--bg);
   color:var(--text);
-  font:15px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif;
+  font:14px/1.5 Inter,system-ui,Arial,sans-serif;
 }
-.wrap{max-width:1350px;margin:auto;padding:30px 22px 60px}
-.top{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:16px;flex-wrap:wrap;margin-bottom:25px
+
+.wrap {
+  max-width:1450px;
+  margin:auto;
+  padding:28px 22px 50px;
 }
-.brand{display:flex;align-items:center;gap:13px}
-.logo{
-  width:48px;height:48px;border-radius:14px;
-  background:linear-gradient(135deg,#f5c56b,#9b5d19);
-  display:grid;place-items:center;color:#111;
-  font-weight:900;font-size:22px;
-  box-shadow:0 8px 28px #f5c56b25
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:18px;
+  margin-bottom:25px;
 }
-h1{font-size:22px;line-height:1.2;margin:0}
-.sub{color:var(--muted);font-size:13px;margin-top:4px}
-.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-button,.filelabel{
-  border:1px solid var(--line);background:var(--panel2);
-  color:var(--text);padding:10px 14px;border-radius:10px;
-  font-weight:650;cursor:pointer;font-size:13px
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:14px;
 }
-button:hover,.filelabel:hover{border-color:var(--blue)}
-input[type=file]{display:none}
-.status{
-  display:inline-flex;align-items:center;gap:7px;
-  color:var(--green);font-size:12px;font-weight:700;
-  background:#123329;padding:7px 10px;border-radius:99px
+
+.logo {
+  width:52px;
+  height:52px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#ffe09a,#b77928);
+  color:#111;
+  font-size:25px;
+  font-weight:900;
+  box-shadow:0 5px 25px #f5c56b30;
 }
-.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;margin-bottom:15px
+
+h1 {
+  font-size:23px;
+  margin:0;
+  letter-spacing:-.5px;
 }
-.card{
-  background:linear-gradient(145deg,var(--panel),#0f1727);
-  border:1px solid var(--line);border-radius:16px;
-  padding:18px;min-width:0;box-shadow:0 12px 32px #0002
+
+.subtitle {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:4px;
 }
-.kicker{
-  font-size:12px;color:var(--muted);font-weight:650;
-  letter-spacing:.04em;text-transform:uppercase
+
+.actions {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
 }
-.value{
-  font-size:27px;font-weight:780;letter-spacing:-.04em;
-  margin:9px 0 2px;overflow-wrap:anywhere
+
+button,.file-label {
+  padding:10px 14px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel2);
+  color:var(--text);
+  cursor:pointer;
+  font-weight:650;
+  font-size:12px;
 }
-.hint{font-size:12px;color:var(--muted)}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.gold{color:var(--gold)}
-.blue{color:var(--blue)}
-.columns{
-  display:grid;grid-template-columns:1fr 1.5fr;
-  gap:15px;margin-top:15px
+
+button:hover,.file-label:hover {
+  border-color:var(--blue);
 }
-.section-title{font-size:15px;font-weight:750;margin:0 0 15px}
-.position-row{
-  display:flex;justify-content:space-between;gap:12px;
-  padding:12px 0;border-top:1px solid var(--line)
+
+input[type=file] {display:none}
+
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 11px;
+  border-radius:30px;
+  background:#123329;
+  color:var(--green);
+  font-size:11px;
+  font-weight:800;
 }
-.position-row:first-of-type{border-top:0}
-.label{color:var(--muted);font-size:13px}
-.val{font-weight:650;text-align:right;overflow-wrap:anywhere}
-.note{
-  margin-top:14px;padding:11px 12px;
-  border:1px solid #6b5328;background:#2a2114;
-  color:#f4d69c;border-radius:10px;font-size:12px
+
+.dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:currentColor;
 }
-.table-wrap{overflow:auto}
-table{border-collapse:collapse;width:100%;min-width:570px}
-th,td{
-  text-align:left;padding:11px 10px;
+
+.status.partial {
+  background:#392c17;
+  color:var(--gold);
+}
+
+.status.error {
+  background:#401b26;
+  color:var(--red);
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:25px 0 13px;
+}
+
+.section-heading h2 {
+  font-size:15px;
+  margin:0;
+}
+
+.section-heading span {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+}
+
+.card {
+  background:linear-gradient(145deg,var(--panel),#0e1726);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:17px;
+  min-width:0;
+  box-shadow:0 10px 25px #0002;
+}
+
+.kicker {
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  font-weight:750;
+  letter-spacing:.06em;
+}
+
+.value {
+  font-size:26px;
+  font-weight:800;
+  letter-spacing:-1px;
+  margin:9px 0 2px;
+  overflow-wrap:anywhere;
+}
+
+.hint {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.green {color:var(--green)}
+.red {color:var(--red)}
+.gold {color:var(--gold)}
+.blue {color:var(--blue)}
+
+.columns {
+  display:grid;
+  grid-template-columns:1fr 1.6fr;
+  gap:14px;
+  margin-top:14px;
+}
+
+.position-row {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:11px 0;
   border-bottom:1px solid var(--line);
-  font-size:13px;white-space:nowrap
 }
-th{
-  color:var(--muted);font-size:11px;
-  text-transform:uppercase;letter-spacing:.05em
+
+.position-row:last-child {border-bottom:0}
+
+.label {
+  color:var(--muted);
+  font-size:12px;
 }
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-.empty{padding:28px;text-align:center;color:var(--muted)}
-.section{margin-top:15px}
-.footer{
-  margin-top:18px;color:var(--muted);font-size:12px;
-  display:flex;justify-content:space-between;
-  gap:10px;flex-wrap:wrap
+
+.val {
+  text-align:right;
+  font-weight:650;
+  font-size:12px;
+  overflow-wrap:anywhere;
 }
-.error{color:var(--red);font-size:12px;margin-top:10px;min-height:18px}
-.scan-info{
-  display:flex;gap:15px;flex-wrap:wrap;
-  margin-top:12px;color:var(--muted);font-size:12px
+
+.table-wrap {
+  width:100%;
+  overflow-x:auto;
 }
-@media(max-width:850px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .columns{grid-template-columns:1fr}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
 }
-@media(max-width:480px){
-  .wrap{padding:20px 13px}
-  .grid{gap:9px}
-  .card{padding:14px}
-  .value{font-size:22px}
-  h1{font-size:19px}
+
+th,td {
+  padding:12px 10px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  white-space:nowrap;
+}
+
+th {
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+
+td.num {text-align:right;font-variant-numeric:tabular-nums}
+
+.signal {
+  display:inline-block;
+  border-radius:6px;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.bullish {
+  color:var(--green);
+  background:#123329;
+}
+
+.bearish {
+  color:var(--red);
+  background:#401b26;
+}
+
+.hold {
+  color:var(--gold);
+  background:#392c17;
+}
+
+.buy {color:var(--blue);font-weight:800}
+.sell {color:var(--gold);font-weight:800}
+
+.empty {
+  padding:25px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.monitor-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+
+.monitor-item {
+  background:var(--panel2);
+  border-radius:10px;
+  padding:13px;
+}
+
+.monitor-label {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.monitor-value {
+  font-size:15px;
+  font-weight:750;
+  margin-top:5px;
+  overflow-wrap:anywhere;
+}
+
+.note {
+  margin-top:14px;
+  padding:12px;
+  border:1px solid #66502b;
+  background:#2a2114;
+  color:#f4d69c;
+  border-radius:9px;
+  font-size:11px;
+}
+
+.error-box {
+  color:var(--red);
+  font-size:12px;
+  margin-top:12px;
+}
+
+.error-list {
+  color:#fca5a5;
+  font-size:11px;
+  padding-left:18px;
+}
+
+.footer {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:25px;
+  padding-top:15px;
+  border-top:1px solid var(--line);
+}
+
+@media(max-width:950px) {
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .columns {grid-template-columns:1fr}
+  .monitor-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:480px) {
+  .wrap {padding:18px 12px}
+  h1 {font-size:19px}
+  .value {font-size:22px}
+  .grid {gap:9px}
+  .card {padding:13px}
+  .actions {width:100%}
 }
 </style>
 </head>
+
 <body>
 <div class="wrap">
 
-<header class="top">
+<header>
   <div class="brand">
     <div class="logo">A</div>
     <div>
-      <h1>Adri AI Spot Trader</h1>
-      <div class="sub">Automated Paper Trading Monitor · Hyperliquid Spot</div>
+      <h1>ADRI AI SPOT TRADER</h1>
+      <div class="subtitle">Intelligent Spot Market Scanner & Paper Trading</div>
     </div>
   </div>
+
   <div class="actions">
-    <span class="status"><span class="dot"></span> SIMULATION ONLY</span>
-    <button id="refresh">Refresh data</button>
-    <label class="filelabel" for="upload">Import JSON</label>
-    <input id="upload" type="file" accept=".json,application/json">
+    <span class="status" id="botStatus">
+      <span class="dot"></span> SIMULATION
+    </span>
+    <button id="refresh">↻ Refresh</button>
+    <label class="file-label" for="upload">Import JSON</label>
+    <input type="file" id="upload" accept=".json,application/json">
   </div>
 </header>
 
+<!-- PORTFOLIO -->
+
+<div class="section-heading">
+  <h2>Portfolio Overview</h2>
+  <span>Virtual Trading Account</span>
+</div>
+
 <section class="grid">
+
   <div class="card">
     <div class="kicker">Virtual Cash</div>
     <div class="value" id="cash">$—</div>
-    <div class="hint">Available simulated balance</div>
+    <div class="hint">Available balance</div>
   </div>
+
+  <div class="card">
+    <div class="kicker">Position Value</div>
+    <div class="value blue" id="positionValue">$—</div>
+    <div class="hint">Current market value</div>
+  </div>
+
   <div class="card">
     <div class="kicker">Total Equity</div>
-    <div class="value blue" id="equity">$—</div>
-    <div class="hint">Cash + open position value</div>
+    <div class="value gold" id="equity">$—</div>
+    <div class="hint">Cash + open position</div>
   </div>
+
+  <div class="card">
+    <div class="kicker">Total P/L</div>
+    <div class="value" id="totalPnl">$—</div>
+    <div class="hint" id="totalPnlPercent">Overall performance</div>
+  </div>
+
   <div class="card">
     <div class="kicker">Realized P/L</div>
     <div class="value" id="realized">$—</div>
-    <div class="hint">Completed SELL transactions</div>
+    <div class="hint">Completed trades</div>
   </div>
+
   <div class="card">
     <div class="kicker">Unrealized P/L</div>
     <div class="value" id="unrealized">$—</div>
-    <div class="hint">Estimated open position P/L</div>
+    <div class="hint">Open position estimate</div>
   </div>
-</section>
 
-<section class="grid">
-  <div class="card">
-    <div class="kicker">Position Cost</div>
-    <div class="value gold" id="cost">$—</div>
-    <div class="hint">Capital allocated</div>
-  </div>
   <div class="card">
     <div class="kicker">Closed Trades</div>
     <div class="value" id="closed">—</div>
     <div class="hint" id="winrate">Win rate: —</div>
   </div>
+
   <div class="card">
-    <div class="kicker">Total Trades</div>
-    <div class="value" id="totalTrades">—</div>
-    <div class="hint">BUY + SELL history</div>
+    <div class="kicker">Open Position</div>
+    <div class="value gold" id="openCount">0</div>
+    <div class="hint">Maximum configured: 1</div>
   </div>
-  <div class="card">
-    <div class="kicker">Scan Count</div>
-    <div class="value blue" id="scanCount">—</div>
-    <div class="hint">Completed scan cycles</div>
+
+</section>
+
+<!-- MARKET SCANNER -->
+
+<div class="section-heading">
+  <h2>Market Scanner</h2>
+  <span id="marketCount">0 Markets</span>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>Price</th>
+          <th>24H Volume</th>
+          <th>EMA 9</th>
+          <th>EMA 21</th>
+          <th>Signal</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody id="markets">
+        <tr><td colspan="7" class="empty">Waiting for market data...</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
+<!-- POSITION AND TRADE HISTORY -->
+
 <div class="columns">
+
   <section class="card">
-    <h2 class="section-title">Open Position</h2>
+    <div class="section-heading">
+      <h2>Open Position</h2>
+    </div>
+
     <div id="position">
       <div class="empty">No open position</div>
     </div>
+
     <div class="note">
-      Paper trading only. No real orders are sent.
-      P/L estimates include simulated fee and slippage.
+      Simulation only. Position values and estimated P/L
+      are calculated from stored paper trading data.
+      No real orders are submitted.
     </div>
   </section>
 
   <section class="card">
-    <h2 class="section-title">Trade History</h2>
+    <div class="section-heading">
+      <h2>Trade History</h2>
+      <span id="tradeCount">0 Trades</span>
+    </div>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -223,275 +499,453 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
           </tr>
         </thead>
         <tbody id="trades">
-          <tr><td colspan="6" class="empty">Waiting for data...</td></tr>
+          <tr><td colspan="6" class="empty">No trade history</td></tr>
         </tbody>
       </table>
     </div>
   </section>
+
 </div>
 
-<section class="card section">
-  <h2 class="section-title">Live Market Scanner</h2>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Market</th>
-          <th>Price</th>
-          <th>24H Volume</th>
-          <th>EMA 9</th>
-          <th>EMA 21</th>
-          <th>Signal</th>
-        </tr>
-      </thead>
-      <tbody id="markets">
-        <tr><td colspan="6" class="empty">Waiting for market scan...</td></tr>
-      </tbody>
-    </table>
+<!-- BOT MONITORING -->
+
+<div class="section-heading">
+  <h2>Bot Monitoring</h2>
+  <span>System Performance</span>
+</div>
+
+<section class="card">
+
+  <div class="monitor-grid">
+
+    <div class="monitor-item">
+      <div class="monitor-label">Scan Count</div>
+      <div class="monitor-value" id="scanCount">—</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Scan Status</div>
+      <div class="monitor-value" id="scanStatus">—</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Last Scan (UTC)</div>
+      <div class="monitor-value" id="lastScan">—</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Markets Scanned</div>
+      <div class="monitor-value" id="scannedMarkets">—</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Active Position</div>
+      <div class="monitor-value" id="activePosition">None</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Trading Mode</div>
+      <div class="monitor-value green">PAPER ONLY</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Scan Errors</div>
+      <div class="monitor-value" id="errorCount">0</div>
+    </div>
+
+    <div class="monitor-item">
+      <div class="monitor-label">Dashboard Updated</div>
+      <div class="monitor-value" id="dashboardUpdated">—</div>
+    </div>
+
   </div>
-  <div class="scan-info">
-    <span id="scanStatus">Scan status: Waiting</span>
-    <span id="lastScan">Last scan: —</span>
-  </div>
+
+  <div id="scanErrors"></div>
+
 </section>
 
+<div class="error-box" id="error"></div>
+
 <div class="footer">
-  <span id="updated">Waiting for paper_state.json...</span>
-  <span>Adri AI · Read-only Dashboard</span>
+  <span>ADRI AI SPOT TRADER · Version 2.0</span>
+  <span>Powered by Hyperliquid Market Data</span>
+  <span>Read-only Dashboard · Simulation Only</span>
 </div>
 
-<div class="error" id="error"></div>
 </div>
 
 <script>
+
 const $ = id => document.getElementById(id);
 
 const money = n => {
-  const value = Number(n);
-  return Number.isFinite(value)
-    ? '$' + value.toLocaleString('en-US',{
-        minimumFractionDigits:2,
-        maximumFractionDigits:6
-      })
-    : '—';
+  n = Number(n);
+  if (!Number.isFinite(n)) return "—";
+
+  return "$" + n.toLocaleString("en-US", {
+    minimumFractionDigits:2,
+    maximumFractionDigits:4
+  });
 };
 
-const number = n => {
-  const value = Number(n);
-  return Number.isFinite(value)
-    ? value.toLocaleString('en-US',{
-        maximumFractionDigits:8
-      })
-    : '—';
+const number = (n, digits=6) => {
+  n = Number(n);
+  if (!Number.isFinite(n)) return "—";
+
+  return n.toLocaleString("en-US", {
+    maximumFractionDigits:digits
+  });
 };
 
-const esc = s => String(s ?? '').replace(
+const esc = s => String(s ?? "").replace(
   /[&<>"']/g,
   c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   }[c])
 );
 
+function timeFormat(value) {
+  if (!value) return "—";
+
+  const d = new Date(value);
+
+  if (isNaN(d.getTime())) return esc(value);
+
+  return d.toLocaleString("en-GB", {
+    timeZone:"UTC",
+    hour12:false
+  });
+}
+
+function colorClass(value) {
+  return value > 0 ? "green" :
+         value < 0 ? "red" : "";
+}
+
 function render(s) {
-  if (!s || typeof s !== 'object' || !Array.isArray(s.trades)) {
-    throw new Error('Format paper_state.json tidak sesuai.');
+
+  if (!s || typeof s !== "object" ||
+      !Array.isArray(s.trades)) {
+    throw new Error("Invalid paper_state.json format.");
   }
 
   const p = s.position;
-  const sells = s.trades.filter(
-    t => String(t.action).toUpperCase() === 'SELL'
+  const trades = s.trades;
+
+  const sells = trades.filter(
+    t => String(t.action).toUpperCase() === "SELL"
   );
+
+  const wins = sells.filter(
+    t => Number(t.pnl) > 0
+  ).length;
 
   const realized = Number.isFinite(Number(s.realized_pnl))
     ? Number(s.realized_pnl)
     : sells.reduce((a,t) => a + (Number(t.pnl)||0),0);
 
-  const wins = sells.filter(
-    t => (Number(t.pnl)||0) > 0
-  ).length;
+  const cash = Number(s.cash) || 0;
 
-  const cash = Number(s.cash)||0;
-  const cost = p ? Number(p.cost)||0 : 0;
-  const positionValue = Number(s.position_value)||0;
+  const positionValue = p
+    ? (Number.isFinite(Number(s.position_value))
+        ? Number(s.position_value)
+        : Number(p.quantity || 0) *
+          Number(p.mark_price || p.entry_price || 0))
+    : 0;
+
   const equity = Number.isFinite(Number(s.equity))
     ? Number(s.equity)
     : cash + positionValue;
 
-  const unrealized = Number(s.unrealized_pnl)||0;
+  const unrealized = Number.isFinite(Number(s.unrealized_pnl))
+    ? Number(s.unrealized_pnl)
+    : 0;
 
-  $('cash').textContent = money(cash);
-  $('equity').textContent = money(equity);
-  $('cost').textContent = money(cost);
-  $('realized').textContent = money(realized);
-  $('unrealized').textContent = money(unrealized);
+  const totalPnl = Number.isFinite(Number(s.total_pnl))
+    ? Number(s.total_pnl)
+    : equity - 10;
 
-  $('realized').className =
-    'value ' + (realized > 0 ? 'green' : realized < 0 ? 'red' : '');
+  const pnlPercent = (totalPnl / 10) * 100;
 
-  $('unrealized').className =
-    'value ' + (unrealized > 0 ? 'green' : unrealized < 0 ? 'red' : '');
+  // PORTFOLIO
 
-  $('closed').textContent = sells.length;
-  $('totalTrades').textContent = s.trades.length;
-  $('scanCount').textContent = s.scan_count ?? 0;
+  $("cash").textContent = money(cash);
+  $("positionValue").textContent = money(positionValue);
+  $("equity").textContent = money(equity);
 
-  $('winrate').textContent =
-    'Win rate: ' +
+  $("totalPnl").textContent = money(totalPnl);
+  $("totalPnl").className = "value " + colorClass(totalPnl);
+
+  $("totalPnlPercent").textContent =
+    "Return: " + pnlPercent.toFixed(2) + "%";
+
+  $("realized").textContent = money(realized);
+  $("realized").className = "value " + colorClass(realized);
+
+  $("unrealized").textContent = money(unrealized);
+  $("unrealized").className = "value " + colorClass(unrealized);
+
+  $("closed").textContent = sells.length;
+
+  $("winrate").textContent =
+    "Win rate: " +
     (sells.length
-      ? (wins / sells.length * 100).toFixed(1) + '%'
-      : '—');
+      ? (wins / sells.length * 100).toFixed(1) + "%"
+      : "—");
+
+  $("openCount").textContent = p ? "1" : "0";
+
+  // OPEN POSITION
 
   if (p) {
-    const mark = Number(p.mark_price)||Number(p.entry_price)||0;
 
-    $('position').innerHTML = `
+    $("position").innerHTML = `
+
       <div class="position-row">
         <span class="label">Market</span>
-        <span class="val gold">${esc(p.market_name||p.coin)}</span>
+        <span class="val gold">${esc(p.market_name || p.coin)}</span>
       </div>
+
       <div class="position-row">
         <span class="label">Entry Price</span>
         <span class="val">${money(p.entry_price)}</span>
       </div>
+
       <div class="position-row">
-        <span class="label">Current Price</span>
-        <span class="val">${money(mark)}</span>
+        <span class="label">Current Mark Price</span>
+        <span class="val">${money(p.mark_price)}</span>
       </div>
+
       <div class="position-row">
         <span class="label">Quantity</span>
-        <span class="val">${number(p.quantity)}</span>
+        <span class="val">${number(p.quantity,10)}</span>
       </div>
+
+      <div class="position-row">
+        <span class="label">Cost Basis</span>
+        <span class="val">${money(p.cost)}</span>
+      </div>
+
       <div class="position-row">
         <span class="label">Position Value</span>
         <span class="val">${money(positionValue)}</span>
       </div>
+
       <div class="position-row">
-        <span class="label">Unrealized P/L</span>
-        <span class="val ${unrealized>=0?'green':'red'}">
+        <span class="label">Estimated P/L</span>
+        <span class="val ${colorClass(unrealized)}">
           ${money(unrealized)}
         </span>
       </div>
+
       <div class="position-row">
         <span class="label">Entry Time</span>
-        <span class="val">${esc(p.entry_time||'—')}</span>
+        <span class="val">${timeFormat(p.entry_time)}</span>
       </div>
     `;
+
   } else {
-    $('position').innerHTML =
+
+    $("position").innerHTML =
       '<div class="empty">No open position</div>';
+
   }
 
-  const rows = [...s.trades].reverse().map(t => {
-    const pnl = Number(t.pnl)||0;
-    const action = String(t.action||'—').toUpperCase();
-
-    return `
-      <tr>
-        <td>${esc(t.time||'—')}</td>
-        <td>${esc(t.coin||'—')}</td>
-        <td class="${action==='BUY'?'blue':'gold'}">
-          ${esc(action)}
-        </td>
-        <td class="num">${money(t.price)}</td>
-        <td class="num ${pnl>0?'green':pnl<0?'red':''}">
-          ${action==='SELL'?money(pnl):'—'}
-        </td>
-        <td>${esc(t.reason||'—')}</td>
-      </tr>
-    `;
-  });
-
-  $('trades').innerHTML = rows.length
-    ? rows.join('')
-    : '<tr><td colspan="6" class="empty">No transactions yet.</td></tr>';
+  // MARKET SCANNER
 
   const markets = Array.isArray(s.markets) ? s.markets : [];
 
-  $('markets').innerHTML = markets.length
-    ? markets.map(m => {
-        const signal = String(m.signal||'HOLD').toUpperCase();
-        const signalClass =
-          signal==='BULLISH' ? 'green' :
-          signal==='BEARISH' ? 'red' : 'gold';
+  $("marketCount").textContent =
+    markets.length + " Markets";
 
-        return `
-          <tr>
-            <td>${esc(m.name||m.coin)}</td>
-            <td class="num">${money(m.price)}</td>
-            <td class="num">${money(m.volume)}</td>
-            <td class="num">${number(m.ema9)}</td>
-            <td class="num">${number(m.ema21)}</td>
-            <td class="${signalClass}">${esc(signal)}</td>
-          </tr>
-        `;
-      }).join('')
-    : '<tr><td colspan="6" class="empty">No market data available.</td></tr>';
+  $("scannedMarkets").textContent = markets.length;
 
-  const scanStatus = s.last_scan_status||'NOT STARTED';
+  const marketRows = markets.map(m => {
 
-  $('scanStatus').textContent = 'Scan status: '+scanStatus;
-  $('scanStatus').className =
-    scanStatus==='SUCCESS' ? 'green' :
-    scanStatus==='PARTIAL' ? 'gold' : 'red';
+    const signal = String(m.signal || "HOLD").toUpperCase();
 
-  $('lastScan').textContent =
-    'Last scan: '+(s.last_scan||'Not recorded');
+    const signalClass =
+      signal === "BULLISH" ? "bullish" :
+      signal === "BEARISH" ? "bearish" : "hold";
 
-  $('updated').textContent =
-    'Dashboard refreshed: '+new Date().toLocaleString();
+    return `
+      <tr>
+        <td><strong>${esc(m.name)}</strong></td>
+        <td class="num">${money(m.price)}</td>
+        <td class="num">${money(m.volume)}</td>
+        <td class="num">${number(m.ema9)}</td>
+        <td class="num">${number(m.ema21)}</td>
+        <td>
+          <span class="signal ${signalClass}">
+            ${esc(signal)}
+          </span>
+        </td>
+        <td>${timeFormat(m.updated_at)}</td>
+      </tr>
+    `;
 
-  $('error').textContent = '';
+  });
 
-  if (Array.isArray(s.scan_errors) && s.scan_errors.length) {
-    $('error').textContent =
-      'Market warnings: '+s.scan_errors.join(' | ');
+  $("markets").innerHTML = marketRows.length
+    ? marketRows.join("")
+    : '<tr><td colspan="7" class="empty">No market data available</td></tr>';
+
+  // TRADE HISTORY
+
+  $("tradeCount").textContent = trades.length + " Trades";
+
+  const tradeRows = [...trades].reverse().map(t => {
+
+    const action = String(t.action || "").toUpperCase();
+    const pnl = Number(t.pnl) || 0;
+
+    return `
+      <tr>
+        <td>${timeFormat(t.time)}</td>
+        <td><strong>${esc(t.coin)}</strong></td>
+        <td class="${action === "BUY" ? "buy" : "sell"}">
+          ${esc(action)}
+        </td>
+        <td class="num">${money(t.price)}</td>
+        <td class="num ${colorClass(pnl)}">
+          ${action === "SELL" ? money(pnl) : "—"}
+        </td>
+        <td>${esc(t.reason)}</td>
+      </tr>
+    `;
+
+  });
+
+  $("trades").innerHTML = tradeRows.length
+    ? tradeRows.join("")
+    : '<tr><td colspan="6" class="empty">No transactions yet</td></tr>';
+
+  // BOT MONITORING
+
+  const status = String(
+    s.last_scan_status || "NOT STARTED"
+  ).toUpperCase();
+
+  $("scanCount").textContent = s.scan_count ?? 0;
+  $("scanStatus").textContent = status;
+  $("lastScan").textContent = timeFormat(s.last_scan);
+  $("activePosition").textContent =
+    p ? (p.market_name || p.coin) : "None";
+
+  const errors = Array.isArray(s.scan_errors)
+    ? s.scan_errors : [];
+
+  $("errorCount").textContent = errors.length;
+
+  $("scanErrors").innerHTML = errors.length
+    ? `<div class="note">
+        <strong>Scan Errors</strong>
+        <ul class="error-list">
+          ${errors.map(e => `<li>${esc(e)}</li>`).join("")}
+        </ul>
+      </div>`
+    : "";
+
+  // BOT STATUS
+
+  const badge = $("botStatus");
+
+  if (status === "SUCCESS") {
+    badge.className = "status";
+    badge.innerHTML = '<span class="dot"></span> SIMULATION · SUCCESS';
+  } else if (status === "PARTIAL") {
+    badge.className = "status partial";
+    badge.innerHTML = '<span class="dot"></span> PARTIAL SCAN';
+  } else {
+    badge.className = "status error";
+    badge.innerHTML = '<span class="dot"></span> ' + esc(status);
   }
+
+  $("dashboardUpdated").textContent =
+    new Date().toLocaleTimeString();
+
+  $("error").textContent = "";
+
 }
 
-async function refresh() {
-  try {
-    const url = './paper_state.json?ts='+Date.now();
+let loading = false;
 
-    const response = await fetch(url,{
-      cache:'no-store'
-    });
+async function refresh() {
+
+  if (loading) return;
+
+  loading = true;
+
+  $("error").textContent = "";
+
+  try {
+
+    const response = await fetch(
+      "./paper_state.json?ts=" + Date.now(),
+      {cache:"no-store"}
+    );
 
     if (!response.ok) {
       throw new Error(
-        'paper_state.json tidak ditemukan ('+
-        response.status+').'
+        "paper_state.json not found. HTTP " + response.status
       );
     }
 
-    render(await response.json());
+    const data = await response.json();
 
-  } catch(error) {
-    $('error').textContent =
-      error.message+
-      ' Jika membuka secara lokal, gunakan Import JSON.';
+    render(data);
+
+  } catch (error) {
+
+    $("error").textContent =
+      "Dashboard error: " + error.message +
+      ". You can also import paper_state.json manually.";
+
+  } finally {
+    loading = false;
   }
+
 }
 
-$('refresh').addEventListener('click',refresh);
+// MANUAL REFRESH
 
-$('upload').addEventListener('change',async event=>{
-  const file = event.target.files[0];
+$("refresh").addEventListener("click",refresh);
+
+// IMPORT JSON
+
+$("upload").addEventListener("change",async e => {
+
+  const file = e.target.files[0];
+
   if (!file) return;
 
   try {
-    render(JSON.parse(await file.text()));
+
+    const data = JSON.parse(await file.text());
+
+    render(data);
+
   } catch(error) {
-    $('error').textContent =
-      'Gagal membaca JSON: '+error.message;
+
+    $("error").textContent =
+      "JSON import failed: " + error.message;
+
   }
+
 });
 
+// INITIAL LOAD
+
 refresh();
+
+// AUTOMATIC REFRESH EVERY 60 SECONDS
+
 setInterval(refresh,60000);
+
 </script>
 </body>
 </html>
