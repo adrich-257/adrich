@@ -1,5 +1,5 @@
 
-name: ADRI AI Paper Trader
+name: ADRI AI Spot Trader
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: hsa-paper-trader-state
+  group: adri-ai-spot-trader-state
   cancel-in-progress: false
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get bot code
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -28,19 +28,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run HSA Paper Trader
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+
+      - name: Run Adri AI Spot Trader
         run: python paper_trader.py
 
       - name: Save permanent trading state
         run: |
-          git config user.name "HSA AI Bot"
-          git config user.email "hsa-ai-bot@users.noreply.github.com"
+          git config user.name "Adri AI Bot"
+          git config user.email "adri-ai-bot@users.noreply.github.com"
 
           if [ -f paper_state.json ]; then
             git add paper_state.json
 
             if ! git diff --cached --quiet; then
-              git commit -m "Update HSA paper trading state"
+              git commit -m "Update Adri AI trading state"
               git push
+            else
+              echo "No trading state changes."
             fi
+          else
+            echo "ERROR: paper_state.json not found"
+            exit 1
           fi
