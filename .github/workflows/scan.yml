@@ -1,5 +1,5 @@
 
-name: HSA AI Paper Trader
+name: ADRI AI Paper Trader
 
 on:
   workflow_dispatch:
