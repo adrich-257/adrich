@@ -1,0 +1,54 @@
+
+name: ADRI AI Spot Trader - Paper Only
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adri-ai-spot-trader-state
+  cancel-in-progress: false
+
+jobs:
+  paper-trader:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate existing state
+        run: |
+          python -c "import json; s=json.load(open('paper_state.json')); assert isinstance(s,dict); assert isinstance(s.get('trades'),list); print('Existing state valid. Trades:',len(s['trades']))"
+
+      - name: Run ADRI AI Spot Trader
+        run: python paper_trader.py
+
+      - name: Validate updated state
+        run: |
+          python -c "import json; s=json.load(open('paper_state.json')); assert isinstance(s,dict); assert isinstance(s.get('trades'),list); print('Updated state valid. Trades:',len(s['trades']))"
+
+      - name: Save permanent trading state
+        run: |
+          git config user.name "Adri AI Bot"
+          git config user.email "adri-ai-bot@users.noreply.github.com"
+
+          git add paper_state.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update ADRI AI paper trading state"
+            git push
+          else
+            echo "No trading state changes."
+          fi
