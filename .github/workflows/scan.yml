@@ -10,19 +10,18 @@ permissions:
   contents: write
 
 concurrency:
-  group: hsa-paper-trader
+  group: hsa-paper-trader-state
   cancel-in-progress: false
 
 jobs:
-  paper-trading:
+  paper-trader:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
 
     steps:
       - name: Get bot code
         uses: actions/checkout@v4
         with:
-          ref: main
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -30,23 +29,18 @@ jobs:
           python-version: "3.12"
 
       - name: Run HSA Paper Trader
-        run: python -u paper_trader.py
+        run: python paper_trader.py
 
-      - name: Save virtual trading history
+      - name: Save permanent trading state
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "HSA AI Bot"
+          git config user.email "hsa-ai-bot@users.noreply.github.com"
 
           if [ -f paper_state.json ]; then
             git add paper_state.json
 
-            if git diff --cached --quiet; then
-              echo "No state changes"
-            else
-              git commit -m "Update HSA paper trading history"
-              git push origin main
+            if ! git diff --cached --quiet; then
+              git commit -m "Update HSA paper trading state"
+              git push
             fi
-          else
-            echo "Paper state file not found"
-            exit 1
           fi
