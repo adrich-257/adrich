@@ -1,11 +1,4 @@
 
-"""
-ADRI AI SPOT TRADER
-HYPE/USDC ONLY — PAPER TRADING
-Public Hyperliquid Info API only.
-No live orders, no wallet signing.
-"""
-
 import json
 import os
 import time
@@ -13,10 +6,6 @@ import math
 import statistics
 import urllib.request
 from datetime import datetime, timezone
-
-# =========================
-# CONFIGURATION
-# =========================
 
 API_URL = "https://api.hyperliquid.xyz/info"
 STATE_FILE = "paper_state.json"
@@ -30,7 +19,6 @@ RSI_PERIOD = 14
 
 BUY_RSI_FIRST = 30.0
 BUY_RSI_SECOND = 20.0
-
 SELL_RSI_FIRST = 70.0
 SELL_RSI_SECOND = 80.0
 
@@ -38,9 +26,6 @@ SPOT_BASE = "HYPE"
 SPOT_QUOTE = "USDC"
 PERP_COIN = "HYPE"
 
-# =========================
-# GENERAL FUNCTIONS
-# =========================
 
 def now_ms():
     return int(time.time() * 1000)
@@ -64,21 +49,19 @@ def api(payload):
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "ADRI-HYPE-PaperTrader/1.0"
+            "User-Agent": "ADRI-HYPE-PaperTrader/2.0"
         },
         method="POST"
     )
-
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
 # =========================
-# STATE MANAGEMENT
+# STATE
 # =========================
 
 def load_state():
-
     if not os.path.exists(STATE_FILE):
         return {
             "cash": INITIAL_CASH,
@@ -86,47 +69,45 @@ def load_state():
             "trades": [],
             "oi_history": {},
             "funding_cache": {},
-            "scan_count": 0
+            "scan_count": 0,
+            "initial_capital": INITIAL_CASH
         }
 
-    with open(STATE_FILE, "r", encoding="utf-8") as file:
-        state = json.load(file)
+    with open(STATE_FILE, "r", encoding="utf-8") as f:
+        state = json.load(f)
 
     if not isinstance(state, dict):
-        raise ValueError("Invalid state file. State preserved.")
+        raise ValueError("State bukan JSON object. File tidak diubah.")
 
     cash = number(state.get("cash"))
-
     if cash is None or cash < 0:
-        raise ValueError("Invalid cash balance. State preserved.")
+        raise ValueError("Saldo tidak valid. State tidak diubah.")
 
     if not isinstance(state.get("trades", []), list):
-        raise ValueError("Invalid trade history. State preserved.")
+        raise ValueError("Riwayat transaksi tidak valid.")
 
-    defaults = {
-        "position": None,
-        "trades": [],
-        "oi_history": {},
-        "funding_cache": {},
-        "scan_count": 0
-    }
+    state.setdefault("position", None)
+    state.setdefault("trades", [])
+    state.setdefault("oi_history", {})
+    state.setdefault("funding_cache", {})
+    state.setdefault("scan_count", 0)
 
-    for key, value in defaults.items():
-        state.setdefault(key, value)
+    if not isinstance(state["oi_history"], dict):
+        state["oi_history"] = {}
+
+    if not isinstance(state["funding_cache"], dict):
+        state["funding_cache"] = {}
 
     return state
 
 
 def save_state(state):
-
-    temporary_file = STATE_FILE + ".tmp"
-
-    with open(temporary_file, "w", encoding="utf-8") as file:
-        json.dump(state, file, indent=2, ensure_ascii=False)
-        file.flush()
-        os.fsync(file.fileno())
-
-    os.replace(temporary_file, STATE_FILE)
+    temp = STATE_FILE + ".tmp"
+    with open(temp, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(temp, STATE_FILE)
 
 
 # =========================
@@ -134,38 +115,44 @@ def save_state(state):
 # =========================
 
 def calculate_rsi(closes, period=RSI_PERIOD):
-
     if len(closes) < period + 1:
-        raise ValueError("Not enough completed candles for RSI.")
+        raise ValueError("Data candle belum cukup untuk RSI.")
 
     changes = [
         closes[i] - closes[i - 1]
-        for i in range(len(closes) - period, len(closes))
+        for i in range(1, len(closes))
     ]
 
-    gains = sum(max(change, 0) for change in changes) / period
-    losses = sum(max(-change, 0) for change in changes) / period
+    gains = [max(x, 0) for x in changes]
+    losses = [max(-x, 0) for x in changes]
 
-    if losses == 0:
-        return 100.0 if gains else 50.0
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
 
-    relative_strength = gains / losses
+    for i in range(period, len(changes)):
+        avg_gain = (
+            avg_gain * (period - 1) + gains[i]
+        ) / period
+        avg_loss = (
+            avg_loss * (period - 1) + losses[i]
+        ) / period
 
-    return 100.0 - (100.0 / (1.0 + relative_strength))
+    if avg_loss == 0:
+        return 100.0 if avg_gain > 0 else 50.0
+
+    rs = avg_gain / avg_loss
+    return 100 - (100 / (1 + rs))
 
 
 # =========================
-# HYPERLIQUID SPOT MARKET
+# SPOT MARKET
 # =========================
 
 def get_hype_spot():
-
-    result = api({
-        "type": "spotMetaAndAssetCtxs"
-    })
+    result = api({"type": "spotMetaAndAssetCtxs"})
 
     if not isinstance(result, list) or len(result) != 2:
-        raise RuntimeError("Invalid Hyperliquid spot response.")
+        raise RuntimeError("Respons spot Hyperliquid tidak valid.")
 
     metadata, contexts = result
 
@@ -176,33 +163,30 @@ def get_hype_spot():
     }
 
     for index, market in enumerate(metadata.get("universe", [])):
+        ids = market.get("tokens", [])
 
-        token_ids = market.get("tokens", [])
-
-        if len(token_ids) != 2:
+        if len(ids) != 2:
             continue
 
-        base = tokens.get(int(token_ids[0]))
-        quote = tokens.get(int(token_ids[1]))
-
-        if base != SPOT_BASE or quote != SPOT_QUOTE:
+        if (
+            tokens.get(int(ids[0])) != SPOT_BASE
+            or tokens.get(int(ids[1])) != SPOT_QUOTE
+        ):
             continue
 
         if index >= len(contexts):
-            raise RuntimeError("HYPE spot context unavailable.")
+            raise RuntimeError("Konteks harga HYPE tidak tersedia.")
 
         context = contexts[index]
-
         price = (
             number(context.get("midPx"))
             or number(context.get("markPx"))
         )
 
         if price is None or price <= 0:
-            raise RuntimeError("Invalid HYPE spot price.")
+            raise RuntimeError("Harga HYPE tidak valid.")
 
         coin = market.get("name")
-
         if not coin:
             coin = "@" + str(market.get("index", index))
 
@@ -215,51 +199,41 @@ def get_hype_spot():
             )
         }
 
-    raise RuntimeError("HYPE/USDC spot market not found.")
+    raise RuntimeError("Pasar spot HYPE/USDC tidak ditemukan.")
 
 
 # =========================
-# HYPE PERPETUAL OI/FUNDING
+# PERPETUAL OI / FUNDING
 # =========================
 
 def get_hype_perp():
-
-    result = api({
-        "type": "metaAndAssetCtxs"
-    })
+    result = api({"type": "metaAndAssetCtxs"})
 
     if not isinstance(result, list) or len(result) != 2:
-        raise RuntimeError("Invalid HYPE perpetual response.")
+        raise RuntimeError("Respons perpetual tidak valid.")
 
     metadata, contexts = result
 
     for market, context in zip(
-        metadata.get("universe", []),
-        contexts
+        metadata.get("universe", []), contexts
     ):
-
         if market.get("name") == PERP_COIN:
-
             oi = number(context.get("openInterest"))
             funding = number(context.get("funding"))
 
             if oi is None or funding is None:
-                raise RuntimeError("HYPE OI/Funding unavailable.")
+                raise RuntimeError("OI/Funding HYPE tidak tersedia.")
 
-            return {
-                "oi": oi,
-                "funding": funding
-            }
+            return {"oi": oi, "funding": funding}
 
-    raise RuntimeError("HYPE perpetual market not found.")
+    raise RuntimeError("HYPE perpetual tidak ditemukan.")
 
 
 # =========================
-# CANDLE DATA
+# CANDLES
 # =========================
 
 def get_candles(coin):
-
     end_time = now_ms()
 
     result = api({
@@ -273,100 +247,173 @@ def get_candles(coin):
     })
 
     if not isinstance(result, list):
-        raise RuntimeError("HYPE candle data unavailable.")
+        raise RuntimeError("Data candle tidak tersedia.")
 
     completed = []
 
     for candle in result:
-
         close_time = number(candle.get("T"))
+        open_time = number(candle.get("t"))
 
-        if close_time is not None and close_time < end_time:
+        if (
+            close_time is not None
+            and open_time is not None
+            and close_time < end_time
+        ):
             completed.append(candle)
 
-    completed.sort(key=lambda candle: int(candle["t"]))
+    completed.sort(key=lambda x: int(x["t"]))
 
     if len(completed) < RSI_PERIOD + 2:
-        raise RuntimeError("Not enough completed 15m candles.")
+        raise RuntimeError("Candle 15m belum mencukupi.")
 
     return completed
 
 
-# =========================
-# ENGULFING DETECTION
-# =========================
-
 def detect_engulfing(data):
-
     previous = data[-2]
     current = data[-1]
 
-    previous_open = float(previous["o"])
-    previous_close = float(previous["c"])
-
-    current_open = float(current["o"])
-    current_close = float(current["c"])
+    po = float(previous["o"])
+    pc = float(previous["c"])
+    co = float(current["o"])
+    cc = float(current["c"])
 
     bullish = (
-        previous_close < previous_open
-        and current_close > current_open
-        and current_open <= previous_close
-        and current_close >= previous_open
+        pc < po
+        and cc > co
+        and co <= pc
+        and cc >= po
     )
 
     bearish = (
-        previous_close > previous_open
-        and current_close < current_open
-        and current_open >= previous_close
-        and current_close <= previous_open
+        pc > po
+        and cc < co
+        and co >= pc
+        and cc <= po
     )
 
     return bullish, bearish, int(current["t"])
 
 
 # =========================
-# OPEN INTEREST HISTORY
+# OI HISTORY - LEGACY SAFE
 # =========================
 
-def update_oi_history(state, current_oi):
+def normalize_oi_item(item):
+    """
+    Membaca format lama maupun baru.
+    Format waktu yang diterima:
+    time, timestamp, t, atau datetime.
+    """
 
-    history = state["oi_history"].setdefault(
-        PERP_COIN, []
+    if not isinstance(item, dict):
+        return None
+
+    raw_time = (
+        item.get("time")
+        or item.get("timestamp")
+        or item.get("t")
+        or item.get("datetime")
     )
+
+    raw_oi = (
+        item.get("oi")
+        or item.get("openInterest")
+        or item.get("open_interest")
+    )
+
+    oi = number(raw_oi)
+    if oi is None or oi <= 0:
+        return None
+
+    timestamp = None
+
+    if isinstance(raw_time, str):
+        try:
+            timestamp = int(
+                datetime.fromisoformat(
+                    raw_time.replace("Z", "+00:00")
+                ).timestamp() * 1000
+            )
+        except ValueError:
+            timestamp = number(raw_time)
+
+    else:
+        timestamp = number(raw_time)
+
+    if timestamp is None:
+        return None
+
+    timestamp = int(timestamp)
+
+    # Deteksi timestamp dalam detik, bukan milidetik.
+    if timestamp < 100000000000:
+        timestamp *= 1000
+
+    return {"time": timestamp, "oi": oi}
+
+
+def update_oi_history(state, current_oi):
+    history = state["oi_history"].get(PERP_COIN, [])
+
+    if not isinstance(history, list):
+        history = []
+
+    normalized = []
+
+    for item in history:
+        clean = normalize_oi_item(item)
+        if clean is not None:
+            normalized.append(clean)
+
+    normalized.sort(key=lambda x: x["time"])
 
     current_time = now_ms()
 
     if (
-        not history
-        or current_time - int(history[-1]["time"]) >= 60000
+        not normalized
+        or current_time - normalized[-1]["time"] >= 60000
     ):
-        history.append({
+        normalized.append({
             "time": current_time,
-            "oi": current_oi
+            "oi": float(current_oi)
         })
 
     cutoff = current_time - 72 * 3600 * 1000
 
-    state["oi_history"][PERP_COIN] = [
-        item for item in history
-        if int(item["time"]) >= cutoff
-    ][-500:]
+    normalized = [
+        item for item in normalized
+        if item["time"] >= cutoff
+    ]
+
+    state["oi_history"][PERP_COIN] = normalized[-500:]
 
 
 def calculate_oi_change(state, minutes):
-
     history = state["oi_history"].get(PERP_COIN, [])
 
-    if len(history) < 2:
+    if not isinstance(history, list):
+        return None
+
+    clean = []
+
+    for item in history:
+        normalized = normalize_oi_item(item)
+        if normalized is not None:
+            clean.append(normalized)
+
+    clean.sort(key=lambda x: x["time"])
+
+    if len(clean) < 2:
         return None
 
     target_time = now_ms() - minutes * 60000
-
     tolerance = 20 if minutes == 60 else 45
 
     candidates = [
-        item for item in history
-        if abs(int(item["time"]) - target_time)
+        item for item in clean
+        if abs(item["time"] - target_time)
         <= tolerance * 60000
     ]
 
@@ -375,30 +422,32 @@ def calculate_oi_change(state, minutes):
 
     previous = min(
         candidates,
-        key=lambda item: abs(
-            int(item["time"]) - target_time
-        )
+        key=lambda x: abs(x["time"] - target_time)
     )
 
-    old_oi = float(previous["oi"])
-    current_oi = float(history[-1]["oi"])
+    current = clean[-1]
 
-    if old_oi <= 0:
+    if previous["oi"] <= 0:
         return None
 
-    return (current_oi / old_oi - 1) * 100
+    return (
+        current["oi"] / previous["oi"] - 1
+    ) * 100
 
 
 # =========================
-# FUNDING RATE FILTER
+# FUNDING FILTER
 # =========================
 
 def funding_filter(state, current_rate):
-
     cache = state["funding_cache"].get(PERP_COIN, {})
 
-    if now_ms() - int(cache.get("fetched_at", 0)) > 6 * 3600 * 1000:
+    if not isinstance(cache, dict):
+        cache = {}
 
+    fetched_at = number(cache.get("fetched_at"), 0)
+
+    if now_ms() - fetched_at > 6 * 3600 * 1000:
         history = api({
             "type": "fundingHistory",
             "coin": PERP_COIN,
@@ -409,7 +458,8 @@ def funding_filter(state, current_rate):
         rates = [
             number(item.get("fundingRate"))
             for item in history
-            if number(item.get("fundingRate")) is not None
+            if isinstance(item, dict)
+            and number(item.get("fundingRate")) is not None
         ]
 
         cache = {
@@ -419,38 +469,32 @@ def funding_filter(state, current_rate):
 
         state["funding_cache"][PERP_COIN] = cache
 
-    rates = cache.get("rates", [])
+    rates = [
+        number(x) for x in cache.get("rates", [])
+        if number(x) is not None
+    ]
 
     if len(rates) < 12:
         return True, "WARMUP", None
 
     ordered = sorted(rates)
-
     percentile_90 = ordered[
         int(0.90 * (len(ordered) - 1))
     ]
 
     median = statistics.median(rates)
-
     mad = statistics.median([
-        abs(rate - median)
-        for rate in rates
+        abs(x - median) for x in rates
     ]) or 1e-12
 
-    limit = max(
-        percentile_90,
-        median + 3 * mad
-    )
-
+    limit = max(percentile_90, median + 3 * mad)
     allowed = current_rate <= limit
 
-    status = (
-        "OK"
-        if allowed
-        else "EXTREME_POSITIVE_FUNDING"
+    return (
+        allowed,
+        "OK" if allowed else "EXTREME_POSITIVE_FUNDING",
+        limit
     )
-
-    return allowed, status, limit
 
 
 # =========================
@@ -458,15 +502,8 @@ def funding_filter(state, current_rate):
 # =========================
 
 def record_trade(
-    state,
-    action,
-    price,
-    quantity,
-    pnl,
-    reason,
-    stage
+    state, action, price, quantity, pnl, reason, stage
 ):
-
     state["trades"].append({
         "time": utc_now(),
         "coin": "HYPE/USDC",
@@ -484,8 +521,8 @@ def record_trade(
 # =========================
 
 def buy_hype(state, market, stage, reason):
-
-    budget = float(state["cash"]) * 0.5
+    cash = float(state["cash"])
+    budget = cash * 0.5
 
     if budget <= 0:
         return False
@@ -496,12 +533,10 @@ def buy_hype(state, market, stage, reason):
         budget * (1 - FEE_RATE) / execution_price
     )
 
-    state["cash"] = float(state["cash"]) - budget
-
+    state["cash"] = cash - budget
     position = state.get("position")
 
     if position is None:
-
         state["position"] = {
             "coin": market["coin"],
             "market_name": "HYPE/USDC",
@@ -515,34 +550,23 @@ def buy_hype(state, market, stage, reason):
             "last_exit_candle_time": None,
             "strategy": "ADRI RSI Staged HYPE"
         }
-
     else:
-
         position["quantity"] = (
             float(position["quantity"]) + quantity
         )
-
         position["cost"] = (
             float(position["cost"]) + budget
         )
-
         position["entry_price"] = (
             position["cost"] / position["quantity"]
         )
-
         position["entry_stage"] = 2
         position["mark_price"] = market["price"]
 
     record_trade(
-        state,
-        "BUY",
-        execution_price,
-        quantity,
-        0,
-        reason,
-        stage
+        state, "BUY", execution_price,
+        quantity, 0, reason, stage
     )
-
     return True
 
 
@@ -551,13 +575,8 @@ def buy_hype(state, market, stage, reason):
 # =========================
 
 def sell_hype(
-    state,
-    market,
-    fraction,
-    reason,
-    stage
+    state, market, fraction, reason, stage
 ):
-
     position = state.get("position")
 
     if not position:
@@ -566,43 +585,31 @@ def sell_hype(
     old_quantity = float(position["quantity"])
     old_cost = float(position["cost"])
 
-    quantity = old_quantity * fraction
+    if old_quantity <= 0:
+        return False
 
+    quantity = old_quantity * fraction
     execution_price = market["price"] * (1 - SLIPPAGE)
 
     proceeds = (
-        quantity
-        * execution_price
-        * (1 - FEE_RATE)
+        quantity * execution_price * (1 - FEE_RATE)
     )
 
-    allocated_cost = (
-        old_cost * quantity / old_quantity
-    )
-
+    allocated_cost = old_cost * quantity / old_quantity
     pnl = proceeds - allocated_cost
 
-    state["cash"] = (
-        float(state["cash"]) + proceeds
-    )
+    state["cash"] = float(state["cash"]) + proceeds
 
     record_trade(
-        state,
-        "SELL",
-        execution_price,
-        quantity,
-        pnl,
-        reason,
-        stage
+        state, "SELL", execution_price,
+        quantity, pnl, reason, stage
     )
 
     remaining = old_quantity - quantity
 
     if remaining <= 1e-12:
         state["position"] = None
-
     else:
-
         position["quantity"] = remaining
         position["cost"] = old_cost - allocated_cost
         position["mark_price"] = market["price"]
@@ -616,15 +623,10 @@ def sell_hype(
 # =========================
 
 def run_strategy(state, market, perp):
-
     data = get_candles(market["coin"])
 
-    closes = [
-        float(candle["c"])
-        for candle in data
-    ]
-
-    current_rsi = calculate_rsi(closes)
+    closes = [float(c["c"]) for c in data]
+    rsi = calculate_rsi(closes)
 
     bullish, bearish, candle_time = detect_engulfing(data)
 
@@ -635,8 +637,8 @@ def run_strategy(state, market, perp):
         funding_filter(state, perp["funding"])
     )
 
-    # OI is a buy-side confirmation when available.
-    # Missing history is treated as warm-up, not as a negative signal.
+    # Warmup OI tidak memblokir pembelian.
+    # OI negatif yang sudah tersedia memblokir pembelian.
     oi_ok = (
         (oi_1h is None or oi_1h > 0)
         and (oi_4h is None or oi_4h >= 0)
@@ -647,7 +649,7 @@ def run_strategy(state, market, perp):
         "coin": market["coin"],
         "price": market["price"],
         "volume_24h": market["volume_24h"],
-        "rsi14": round(current_rsi, 4),
+        "rsi14": round(rsi, 4),
         "timeframe": TIMEFRAME,
         "bullish_engulfing": bullish,
         "bearish_engulfing": bearish,
@@ -658,14 +660,12 @@ def run_strategy(state, market, perp):
         "funding_rate_percent": perp["funding"] * 100,
         "funding_status": funding_status,
         "funding_limit": funding_limit,
-        "signal": "WAIT",
-        "updated_at": utc_now()
+        "signal": "WAIT"
     }
 
     position = state.get("position")
 
     if position:
-
         position.setdefault("entry_stage", 1)
         position.setdefault("exit_stage", 0)
         position.setdefault("last_exit_candle_time", None)
@@ -675,36 +675,29 @@ def run_strategy(state, market, perp):
         entry_stage = int(position["entry_stage"])
         exit_stage = int(position["exit_stage"])
 
-        # SECOND BUY
+        # BUY tahap kedua hanya satu kali.
         if (
             entry_stage == 1
-            and current_rsi <= BUY_RSI_SECOND
+            and rsi <= BUY_RSI_SECOND
             and bullish
             and oi_ok
             and funding_ok
         ):
-
             if buy_hype(
-                state,
-                market,
-                2,
+                state, market, 2,
                 "RSI<=20 + BULLISH_ENGULFING + OI/FUNDING"
             ):
                 snapshot["signal"] = "BUY_STAGE_2"
 
-        # FIRST SELL: SELL 50%
+        # SELL tahap pertama.
         elif (
             exit_stage == 0
-            and current_rsi >= SELL_RSI_FIRST
+            and rsi >= SELL_RSI_FIRST
             and bearish
         ):
-
             sell_hype(
-                state,
-                market,
-                0.5,
-                "RSI>=70 + BEARISH_ENGULFING",
-                1
+                state, market, 0.5,
+                "RSI>=70 + BEARISH_ENGULFING", 1
             )
 
             if state.get("position"):
@@ -712,19 +705,15 @@ def run_strategy(state, market, perp):
 
             snapshot["signal"] = "SELL_STAGE_1"
 
-        # SECOND SELL: SELL 50% OF REMAINING
+        # SELL tahap kedua.
         elif (
             exit_stage == 1
-            and current_rsi >= SELL_RSI_SECOND
+            and rsi >= SELL_RSI_SECOND
             and bearish
         ):
-
             sell_hype(
-                state,
-                market,
-                0.5,
-                "RSI>=80 + BEARISH_ENGULFING",
-                2
+                state, market, 0.5,
+                "RSI>=80 + BEARISH_ENGULFING", 2
             )
 
             if state.get("position"):
@@ -732,7 +721,7 @@ def run_strategy(state, market, perp):
 
             snapshot["signal"] = "SELL_STAGE_2"
 
-        # FINAL SELL: SELL ALL REMAINING 25%
+        # Jual sisa posisi pada bearish engulfing baru.
         elif (
             exit_stage == 2
             and bearish
@@ -740,43 +729,31 @@ def run_strategy(state, market, perp):
                 position.get("last_exit_candle_time") or 0
             )
         ):
-
             sell_hype(
-                state,
-                market,
-                1.0,
+                state, market, 1.0,
                 "FINAL EXIT: NEW BEARISH ENGULFING AFTER SELL 2",
                 3
             )
-
             snapshot["signal"] = "FINAL_EXIT_REMAINING_HYPE"
 
-        current_position = state.get("position")
-
+        current = state.get("position")
         snapshot["entry_stage"] = (
-            current_position.get("entry_stage")
-            if current_position else entry_stage
+            current.get("entry_stage") if current else entry_stage
         )
-
         snapshot["exit_stage"] = (
-            current_position.get("exit_stage")
-            if current_position else exit_stage
+            current.get("exit_stage") if current else exit_stage
         )
-
         return snapshot
 
-    # FIRST BUY: USE 50% OF AVAILABLE CASH
+    # BUY tahap pertama.
     if (
-        current_rsi <= BUY_RSI_FIRST
+        rsi <= BUY_RSI_FIRST
         and bullish
         and oi_ok
         and funding_ok
     ):
-
         if buy_hype(
-            state,
-            market,
-            1,
+            state, market, 1,
             "RSI<=30 + BULLISH_ENGULFING + OI/FUNDING"
         ):
             snapshot["signal"] = "BUY_STAGE_1"
@@ -789,124 +766,81 @@ def run_strategy(state, market, perp):
 # =========================
 
 def main():
-
-    print(
-        "ADRI AI SPOT TRADER — HYPE/USDC ONLY",
-        flush=True
-    )
-
-    print(
-        "PAPER MODE — LIVE TRADING DISABLED",
-        flush=True
-    )
+    print("ADRI AI SPOT TRADER — HYPE/USDC ONLY")
+    print("PAPER MODE — LIVE TRADING DISABLED")
 
     state = load_state()
 
     position = state.get("position")
 
-    # Protect an existing legacy position if it is not identifiable as HYPE.
-    if position and position.get("market_name") not in (
-        None,
-        "HYPE/USDC"
-    ):
+    # Jangan mengubah posisi lama yang jelas bukan HYPE.
+    if position:
+        market_name = position.get("market_name")
+        coin = str(position.get("coin", ""))
 
-        legacy_coin = str(position.get("coin", ""))
-
-        if legacy_coin not in (
-            "HYPE",
-            "HYPE/USDC",
-            "@107"
+        if (
+            market_name not in (None, "HYPE/USDC")
+            and coin not in ("HYPE", "HYPE/USDC", "@107")
         ):
-
             state["last_scan"] = utc_now()
             state["last_scan_status"] = (
                 "BLOCKED_NON_HYPE_LEGACY_POSITION"
             )
-
             state["scan_errors"] = [
-                "Existing non-HYPE position preserved. No trade made."
+                "Posisi lama non-HYPE dipertahankan."
             ]
-
             save_state(state)
-
-            print(
-                "BLOCKED: non-HYPE legacy position preserved.",
-                flush=True
-            )
-
+            print("BLOCKED: posisi lama non-HYPE dipertahankan.")
             return
 
     errors = []
     snapshots = []
 
     try:
-
         market = get_hype_spot()
 
         print(
             f"Spot: {market['name']} | "
             f"API coin: {market['coin']} | "
-            f"Price: {market['price']}",
-            flush=True
+            f"Price: {market['price']}"
         )
 
         perp = get_hype_perp()
 
         print(
             f"HYPE Perpetual OI: {perp['oi']} | "
-            f"Funding: {perp['funding']}",
-            flush=True
+            f"Funding: {perp['funding']}"
         )
 
+        # Memperbaiki/menormalkan data OI lama sebelum kalkulasi.
         update_oi_history(state, perp["oi"])
 
-        snapshot = run_strategy(
-            state,
-            market,
-            perp
-        )
-
+        snapshot = run_strategy(state, market, perp)
         snapshots.append(snapshot)
 
         print(
             f"RSI(14): {snapshot['rsi14']} | "
             f"Bullish Engulfing: {snapshot['bullish_engulfing']} | "
-            f"Bearish Engulfing: {snapshot['bearish_engulfing']}",
-            flush=True
+            f"Bearish Engulfing: {snapshot['bearish_engulfing']}"
         )
 
         print(
             f"OI 1h: {snapshot['oi_change_1h']}% | "
             f"OI 4h: {snapshot['oi_change_4h']}% | "
-            f"Funding: {snapshot['funding_status']}",
-            flush=True
+            f"Funding: {snapshot['funding_status']}"
         )
 
-        print(
-            f"Signal: {snapshot['signal']}",
-            flush=True
-        )
+        print(f"Signal: {snapshot['signal']}")
 
     except Exception as error:
-
-        errors.append(
-            f"{type(error).__name__}: {error}"
-        )
-
-        print(
-            "HYPE SCAN ERROR: " + errors[-1],
-            flush=True
-        )
+        errors.append(f"{type(error).__name__}: {error}")
+        print("HYPE SCAN ERROR: " + errors[-1])
 
     state["markets"] = snapshots
     state["scan_errors"] = errors
     state["last_scan"] = utc_now()
     state["updated_at"] = utc_now()
-
-    state["scan_count"] = (
-        int(state.get("scan_count", 0)) + 1
-    )
-
+    state["scan_count"] = int(state.get("scan_count", 0)) + 1
     state["last_scan_status"] = (
         "SUCCESS" if not errors else "ERROR"
     )
@@ -916,24 +850,11 @@ def main():
         "asset": "HYPE/USDC",
         "timeframe": TIMEFRAME,
         "rsi_period": RSI_PERIOD,
-        "buy_rsi_levels": [
-            BUY_RSI_FIRST,
-            BUY_RSI_SECOND
-        ],
-        "sell_rsi_levels": [
-            SELL_RSI_FIRST,
-            SELL_RSI_SECOND
-        ],
-        "buy_allocation": (
-            "50% cash, then 50% remaining cash"
-        ),
-        "sell_allocation": (
-            "50%, then 50% remaining position"
-        ),
-        "final_exit": (
-            "Sell remaining HYPE on a new Bearish Engulfing "
-            "after SELL stage 2"
-        ),
+        "buy_rsi_levels": [BUY_RSI_FIRST, BUY_RSI_SECOND],
+        "sell_rsi_levels": [SELL_RSI_FIRST, SELL_RSI_SECOND],
+        "buy_allocation": "50% cash, then 50% remaining cash",
+        "sell_allocation": "50%, then 50% remaining position",
+        "final_exit": "New Bearish Engulfing after SELL stage 2",
         "stop_loss": False,
         "mode": "PAPER_ONLY",
         "real_trading_enabled": False
@@ -946,19 +867,15 @@ def main():
     position_value = 0.0
     unrealized_pnl = 0.0
 
-    if state.get("position"):
+    position = state.get("position")
 
-        position = state["position"]
-
-        mark_price = float(
-            position.get(
-                "mark_price",
-                position["entry_price"]
-            )
+    if position:
+        mark_price = number(
+            position.get("mark_price"),
+            number(position.get("entry_price"), 0.0)
         )
-
-        quantity = float(position["quantity"])
-        cost = float(position["cost"])
+        quantity = number(position.get("quantity"), 0.0)
+        cost = number(position.get("cost"), 0.0)
 
         position_value = quantity * mark_price
 
@@ -972,30 +889,27 @@ def main():
         unrealized_pnl = estimated_exit_value - cost
 
     realized_pnl = sum(
-        float(trade.get("pnl", 0))
+        number(trade.get("pnl"), 0.0)
         for trade in state["trades"]
-        if trade.get("action") == "SELL"
+        if isinstance(trade, dict)
+        and trade.get("action") == "SELL"
     )
 
+    # Simpan modal awal jika belum ada.
+    # Rumus ini mempertahankan rekonsiliasi saldo dan transaksi.
     if state.get("initial_capital") is None:
-
         open_cost = (
-            float(state["position"]["cost"])
+            number(state["position"].get("cost"), 0.0)
             if state.get("position")
             else 0.0
         )
 
         state["initial_capital"] = round(
-            float(state["cash"])
-            + open_cost
-            - realized_pnl,
+            float(state["cash"]) + open_cost - realized_pnl,
             8
         )
 
-    equity = (
-        float(state["cash"])
-        + position_value
-    )
+    equity = float(state["cash"]) + position_value
 
     state.update({
         "position_value": round(position_value, 8),
@@ -1003,8 +917,7 @@ def main():
         "realized_pnl": round(realized_pnl, 8),
         "equity": round(equity, 8),
         "total_pnl": round(
-            equity - float(state["initial_capital"]),
-            8
+            equity - float(state["initial_capital"]), 8
         )
     })
 
@@ -1013,20 +926,16 @@ def main():
     print(
         f"Cash: ${state['cash']:.4f} | "
         f"Position value: ${position_value:.4f} | "
-        f"Equity: ${equity:.4f}",
-        flush=True
+        f"Equity: ${equity:.4f}"
     )
 
     print(
         f"Realized P/L: ${realized_pnl:.4f} | "
-        f"Unrealized P/L: ${unrealized_pnl:.4f}",
-        flush=True
+        f"Unrealized P/L: ${unrealized_pnl:.4f}"
     )
 
     print(
-        f"Scan status: {state['last_scan_status']} | "
-        "State saved.",
-        flush=True
+        f"Scan status: {state['last_scan_status']} | State saved."
     )
 
 
