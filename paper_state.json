@@ -51,14 +51,14 @@
       "reason": "EMA EXIT"
     }
   ],
-  "last_scan": "2027-01-01T01:54:46.109010+00:00",
+  "last_scan": "2027-01-01T02:41:46.994603+00:00",
   "markets": [],
-  "scan_count": 133,
+  "scan_count": 134,
   "scan_errors": [
     "KeyError: 'time'"
   ],
   "last_scan_status": "ERROR",
-  "updated_at": "2027-01-01T01:54:46.109027+00:00",
+  "updated_at": "2027-01-01T02:41:46.994622+00:00",
   "position_value": 0.0,
   "unrealized_pnl": 0.0,
   "realized_pnl": -0.060453,
