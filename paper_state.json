@@ -51,31 +51,31 @@
       "reason": "EMA EXIT"
     }
   ],
-  "last_scan": "2027-01-01T22:27:54.321708+00:00",
+  "last_scan": "2027-01-01T23:00:08.497611+00:00",
   "markets": [
     {
       "name": "HYPE/USDC",
       "coin": "@107",
       "price": 0.053993,
       "volume_24h": 0.0,
-      "rsi14": 31.7773,
+      "rsi14": 37.3347,
       "timeframe": "15m",
       "bullish_engulfing": false,
       "bearish_engulfing": false,
-      "last_candle_time": 1798840800000,
-      "oi_change_1h": -0.5999523004586949,
-      "oi_change_4h": -0.8011531453238074,
-      "funding_rate": -6.09348e-05,
-      "funding_rate_percent": -0.00609348,
+      "last_candle_time": 1798843500000,
+      "oi_change_1h": -0.7255022962893709,
+      "oi_change_4h": -0.9793106727460255,
+      "funding_rate": -8.02027e-05,
+      "funding_rate_percent": -0.00802027,
       "funding_status": "OK",
       "funding_limit": 1.2500003e-05,
       "signal": "WAIT"
     }
   ],
-  "scan_count": 161,
+  "scan_count": 162,
   "scan_errors": [],
   "last_scan_status": "SUCCESS",
-  "updated_at": "2027-01-01T22:27:54.321723+00:00",
+  "updated_at": "2027-01-01T23:00:08.497631+00:00",
   "position_value": 0.0,
   "unrealized_pnl": 0.0,
   "realized_pnl": -0.060453,
@@ -67182,10 +67182,6 @@
     ],
     "HYPE": [
       {
-        "time": 1798585062751,
-        "oi": 19016353.1
-      },
-      {
         "time": 1798586803665,
         "oi": 18966534.119999986
       },
@@ -67496,6 +67492,10 @@
       {
         "time": 1798842474188,
         "oi": 17734222.639999986
+      },
+      {
+        "time": 1798844407954,
+        "oi": 17702372.619999994
       }
     ],
     "ME": [
@@ -99151,15 +99151,8 @@
   },
   "funding_cache": {
     "HYPE": {
-      "fetched_at": 1798822296498,
+      "fetched_at": 1798844408497,
       "rates": [
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
         1.25e-05,
         1.25e-05,
         1.25e-05,
@@ -99320,7 +99313,14 @@
         8.368e-07,
         8.3591e-06,
         4.0141e-06,
-        1.25e-05
+        1.25e-05,
+        1.25e-05,
+        1.25e-05,
+        -1.8172e-05,
+        -2.54935e-05,
+        -2.52544e-05,
+        -5.15485e-05,
+        -6.20535e-05
       ]
     }
   },
