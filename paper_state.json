@@ -51,31 +51,31 @@
       "reason": "EMA EXIT"
     }
   ],
-  "last_scan": "2027-01-01T17:59:53.504331+00:00",
+  "last_scan": "2027-01-01T18:39:52.433859+00:00",
   "markets": [
     {
       "name": "HYPE/USDC",
       "coin": "@107",
       "price": 0.053993,
       "volume_24h": 0.0,
-      "rsi14": 64.2945,
+      "rsi14": 60.3033,
       "timeframe": "15m",
       "bullish_engulfing": false,
       "bearish_engulfing": false,
-      "last_candle_time": 1798824600000,
-      "oi_change_1h": -0.11235989719987627,
-      "oi_change_4h": 0.0892260709055126,
-      "funding_rate": 1.25e-05,
-      "funding_rate_percent": 0.00125,
+      "last_candle_time": 1798827300000,
+      "oi_change_1h": -0.17843563060980783,
+      "oi_change_4h": -0.18058836819342394,
+      "funding_rate": -6.6064e-06,
+      "funding_rate_percent": -0.00066064,
       "funding_status": "OK",
       "funding_limit": 1.2500003e-05,
       "signal": "WAIT"
     }
   ],
-  "scan_count": 154,
+  "scan_count": 155,
   "scan_errors": [],
   "last_scan_status": "SUCCESS",
-  "updated_at": "2027-01-01T17:59:53.504349+00:00",
+  "updated_at": "2027-01-01T18:39:52.433872+00:00",
   "position_value": 0.0,
   "unrealized_pnl": 0.0,
   "realized_pnl": -0.060453,
@@ -67182,10 +67182,6 @@
     ],
     "HYPE": [
       {
-        "time": 1798569260215,
-        "oi": 19366109.839999992
-      },
-      {
         "time": 1798572721553,
         "oi": 19359166.219999965
       },
@@ -67492,6 +67488,10 @@
       {
         "time": 1798826393314,
         "oi": 17924264.900000025
+      },
+      {
+        "time": 1798828792298,
+        "oi": 17877448.379999995
       }
     ],
     "ME": [
