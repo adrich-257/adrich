@@ -51,31 +51,31 @@
       "reason": "EMA EXIT"
     }
   ],
-  "last_scan": "2027-01-02T04:55:51.143639+00:00",
+  "last_scan": "2027-01-02T05:31:39.287228+00:00",
   "markets": [
     {
       "name": "HYPE/USDC",
       "coin": "@107",
       "price": 0.053993,
       "volume_24h": 0.0,
-      "rsi14": 34.4557,
+      "rsi14": 29.0862,
       "timeframe": "15m",
       "bullish_engulfing": false,
       "bearish_engulfing": false,
-      "last_candle_time": 1798864200000,
-      "oi_change_1h": -0.2981897480462625,
-      "oi_change_4h": -0.6308236014924917,
-      "funding_rate": -1.49171e-05,
-      "funding_rate_percent": -0.00149171,
+      "last_candle_time": 1798866900000,
+      "oi_change_1h": -0.6750940208594014,
+      "oi_change_4h": -1.3453869806787755,
+      "funding_rate": 1.02858e-05,
+      "funding_rate_percent": 0.00102858,
       "funding_status": "OK",
       "funding_limit": 1.2500003e-05,
       "signal": "WAIT"
     }
   ],
-  "scan_count": 170,
+  "scan_count": 171,
   "scan_errors": [],
   "last_scan_status": "SUCCESS",
-  "updated_at": "2027-01-02T04:55:51.143662+00:00",
+  "updated_at": "2027-01-02T05:31:39.287248+00:00",
   "position_value": 0.0,
   "unrealized_pnl": 0.0,
   "realized_pnl": -0.060453,
@@ -67500,6 +67500,10 @@
       {
         "time": 1798865750945,
         "oi": 17464077.94
+      },
+      {
+        "time": 1798867898984,
+        "oi": 17398058.219999995
       }
     ],
     "ME": [
@@ -99155,14 +99159,8 @@
   },
   "funding_cache": {
     "HYPE": {
-      "fetched_at": 1798844408497,
+      "fetched_at": 1798867899287,
       "rates": [
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
-        1.25e-05,
         1.25e-05,
         1.25e-05,
         1.25e-05,
@@ -99324,7 +99322,13 @@
         -2.54935e-05,
         -2.52544e-05,
         -5.15485e-05,
-        -6.20535e-05
+        -6.20535e-05,
+        -5.23887e-05,
+        7.6326e-06,
+        1.09261e-05,
+        -2.66578e-05,
+        -2.01477e-05,
+        -1.43363e-05
       ]
     }
   },
